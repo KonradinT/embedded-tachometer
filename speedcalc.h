@@ -2,5 +2,15 @@
 # include <cstdint>
 # include <cstddef> 
 
-//void generateSpeed(uint8_t inputData, size_t dataSize, float &speed);
-bool getBit(const uint8_t* inputByte, size_t index);
+namespace Utils {
+    	bool getBit(const uint8_t* inputByte, size_t index);
+}
+
+class Disk {
+	public: 
+		void generateSpeed(const uint8_t* inputData, const size_t dataSize, float* speed);
+	private: 
+		size_t currentRunCounter;
+		bool previousBit;
+		size_t totalBits;
+};
