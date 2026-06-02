@@ -9,65 +9,48 @@ namespace Utils {
 	}
 }
 
-void Disk::setCurrentRPM(const float speed) {
-	this -> currentRPM = speed;
-}
-
-void Disk::setRotationsCompleted(const size_t rotations) {
-	this -> rotationsCompleted = rotations; 
-}
-
 void Disk::generateSpeed(const uint8_t* inputData, const size_t dataSize, float* speedOutBuffer) {
-
-	// iterate through bytes
 	for (size_t i = 0; i < dataSize; i++) {
 
 		const uint8_t inputByte = inputData[i];
+			for (size_t j = 0; j < 8; j++) {
 
-		// iterate through bits
-		for (size_t j = 0; j < 8; j++) {
+				bool currentBit = Utils::getBit(&inputByte, j);
 
-			bool currentBit = Utils::getBit(&inputByte, j);
-
-			if (i == 0 && j == 0) Disk::previousBit = currentBit;
+				if (i == 0 && j == 0) m_previousBit = currentBit;
 			
-			if (currentBit == Disk::previousBit) {
-				// speed doesn't change when no transition happens
-				speedOutBuffer[i*8+j] = Disk::currentRPM;	
-			}
-			else {
-				/* index identification:
-				 * at the end of the small white notch when transitioning to black of the new rotation	
-				 */
-				if ( (Disk::previousRunCounter > 2.0 * Disk::currentRunCounter) && (currentBit == 0) && (Disk::previousBit == 1) ) {
-					
-					/* When at least two index marks have been registered:
-					 * speed = inverse of time per rotation
-					 * time per bit (sample) = 1 / 20000
-					 * time per rotation = bitsPerRotation * time per bit
-					 */
-					(Disk::rotationsCompleted >= 1) ? (Disk::currentRPM = 50000.0/Disk::bitsThisRotation * 60) : (Disk::currentRPM = 0.0);	
-
-					Disk::rotationsCompleted++;
-					Disk::bitsLastRotation = Disk::bitsThisRotation; 
-					Disk::bitsThisRotation = 0;
+				if (currentBit == m_previousBit) {
+					// speed doesn't change when no transition happens
+					speedOutBuffer[i*8+j] = m_currentRPM;	
 				}
 				else {
-					// it is not possible to calculate rpm before an index mark has been registered
-					// 0 is initialization value
-					if (currentRPM != 0) Disk::currentRPM = 50000.0/Disk::bitsLastRotation * 60;
+					/* index identification:
+				 	* at the end of the small white notch when transitioning to black of the new rotation
+				 	* > 2.0 instead of == 3.0 was chosen for robustness
+				 	*/
+					if ( (m_previousRunCount > 2.0 * m_currentRunCount) && (currentBit == 0) && (m_previousBit == 1) ) {
+						/* When at least two index marks have been registered:
+					 	 * speed = inverse of time per rotation
+					 	 * time per bit (sample) = 1 / 20000
+					 	 * time per rotation = bitsPerRotation * time per bit
+					 	 */
+						(m_completedRotations >= 1) ? (m_currentRPM = 20000.0/m_bitsCurrentRotation * 60) : (m_currentRPM = 0.0);	
+						m_completedRotations++;
+						m_bitsPreviousRotation = m_bitsCurrentRotation; 
+						m_bitsCurrentRotation = 0;
+					}
+					else {
+						// it is not possible to calculate rpm before an index mark has been registered
+						// 0 is initialization value
+						if (m_currentRPM != 0) m_currentRPM = 20000.0/m_bitsPreviousRotation * 60;
+					}
+					speedOutBuffer[i*8+j] = m_currentRPM;
+					m_previousRunCount = m_currentRunCount;
+					m_currentRunCount = 0;
 				}
-				
-				speedOutBuffer[i*8+j] = Disk::currentRPM;
-
-				Disk::previousRunCounter = Disk::currentRunCounter;
-				Disk::currentRunCounter = 0;
-			}
-
-			
-			Disk::currentRunCounter++;
-			Disk::bitsThisRotation++;
-			Disk::previousBit = currentBit;
+			m_currentRunCount++;
+			m_bitsCurrentRotation++;
+			m_previousBit = currentBit;
 		}
 	}
 }

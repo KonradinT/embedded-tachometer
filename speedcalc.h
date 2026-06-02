@@ -9,14 +9,20 @@ namespace Utils {
 class Disk {
 	public: 
 		void generateSpeed(const uint8_t* inputData, const size_t dataSize, float* speed);
-		void setCurrentRPM(const float speed);
-		void setRotationsCompleted(const size_t rotations); 
+		Disk() : m_bitsCurrentRotation(0), m_bitsPreviousRotation(0), m_currentRPM(0.0f), m_completedRotations(0), m_currentRunCount(0), m_previousRunCount(0), m_previousBit(false) { }
 	private: 
-		size_t currentRunCounter;
-		size_t previousRunCounter;
-		bool previousBit;
-		size_t bitsThisRotation;
-		size_t bitsLastRotation;
-		float currentRPM;
-		size_t rotationsCompleted;
+		// Rotation metrics 
+		size_t m_bitsCurrentRotation;
+		size_t m_bitsPreviousRotation;  
+		float  m_currentRPM;
+
+		// Gate: no speed is calculated until completedRotations >= 1
+		size_t m_completedRotations;  
+
+		// Run: consecutive identical bits representing a notch
+		size_t m_currentRunCount;
+		size_t m_previousRunCount;
+
+		// Used to detect transition from 0 to 1 or vice versa
+		bool   m_previousBit;
 };

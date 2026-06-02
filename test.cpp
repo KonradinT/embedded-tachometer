@@ -42,8 +42,6 @@ void test_generateSpeed_constantSpeedWithIndexMark() {
 	for (size_t i = 88; i < 8 * dataSize; i++) expectedSpeed[i] =  41666.6666667; // 50000/72 * 60
 
 	Disk obj;
-	obj.setCurrentRPM(0.0); 
-	obj.setRotationsCompleted(0);
 	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
 
 	for (size_t i = 0; i < 8 * dataSize; i++) {
