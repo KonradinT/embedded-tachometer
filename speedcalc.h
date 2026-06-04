@@ -11,6 +11,9 @@ class Disk {
 		void generateSpeed(const uint8_t* inputData, const size_t dataSize, float* speed);
 		Disk() : m_bitsCurrentRotation(0), m_bitsPreviousRotation(0), m_currentRPM(0.0f), m_completedRotations(0), m_currentRunCount(0), m_previousRunCount(0), m_previousBit(false) { }
 	private: 
+		float calculateIndexRPM();
+		float calculateStandardTransitionRPM();		
+
 		// Rotation metrics 
 		size_t m_bitsCurrentRotation;
 		size_t m_bitsPreviousRotation;  
