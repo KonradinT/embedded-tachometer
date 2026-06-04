@@ -10,27 +10,27 @@ namespace Utils {
 	}
 }
 
-float Disk::calculateIndexRPM() {
+float Disk::calculateIndexRPS() {
 	/* When at least one full rotation has been identified, calculate:
 	 * speed = inverse of time per rotation
 	 * time per bit (sample) = 1 / 20000
 	 * time per rotation = bitsPerRotation * time per bit
 	 */
 	if (m_completedRotations >= 1) {
-		return 50000.0f/m_bitsCurrentRotation * 60.0f;
+		return 50000.0f/m_bitsCurrentRotation;
 	} 
 	else {
 		return 0.0f;
 	}
 }
 
-float Disk::calculateStandardTransitionRPM() {
+float Disk::calculateStandardTransitionRPS() {
 	/* When no full rotation (index -> index) has yet been identified, 
-	 * then currentRPM == 0 and should remain 0. 
-	 * Otherwise, calculate currentRPM.
+	 * then currentRPS == 0 and should remain 0. 
+	 * Otherwise, calculate currentRPS.
 	 */
-	if (m_currentRPM != 0) {
-		return 50000.0f/m_bitsPreviousRotation * 60.0f;
+	if (m_currentRPS != 0) {
+		return 50000.0f/m_bitsPreviousRotation;
 	}
 	else {
 		return 0.0f;
@@ -49,7 +49,7 @@ void Disk::generateSpeed(const uint8_t* inputData, const size_t dataSize, float*
 			bool currentBit = Utils::getBit(&inputByte, j);
 			if (currentBit == m_previousBit) {
 				// speed doesn't change when no transition happens
-				speedOutBuffer[bufferIndex] = m_currentRPM;	
+				speedOutBuffer[bufferIndex] = m_currentRPS;	
 				m_currentRunCount++;
 				m_bitsCurrentRotation++;	
 				continue;
@@ -61,16 +61,16 @@ void Disk::generateSpeed(const uint8_t* inputData, const size_t dataSize, float*
 			 */
 			const bool isIndexMark = (m_previousRunCount > 2.0f * m_currentRunCount) && (currentBit == 0) && (m_previousBit == 1);
 			if (isIndexMark) {	
-				m_currentRPM = calculateIndexRPM();
+				m_currentRPS = calculateIndexRPS();
 				m_bitsPreviousRotation = m_bitsCurrentRotation; 
 				m_bitsCurrentRotation = 1;
        				m_completedRotations++;
 			}
 			else {
-				m_currentRPM = calculateStandardTransitionRPM();
+				m_currentRPS = calculateStandardTransitionRPS();
 				m_bitsCurrentRotation++; 
 			}
-			speedOutBuffer[bufferIndex] = m_currentRPM;	
+			speedOutBuffer[bufferIndex] = m_currentRPS;	
         		m_previousBit = currentBit;
 			m_previousRunCount = m_currentRunCount;
         		m_currentRunCount = 1;

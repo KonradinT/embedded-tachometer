@@ -38,7 +38,8 @@ void test_generateSpeed_constantSpeedWithIndexMark() {
 
 	// generateSpeed is blind until the second index mark
 	for (size_t i = 0; i < 88; i++) expectedSpeed[i] = 0.0f;
-	for (size_t i = 88; i < 8 * dataSize; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
+	for (size_t i = 88; i < 8 * dataSize; i++) expectedSpeed[i] =  694.444444444f; // 50000/72
+
 	
 	Disk obj;
 	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
@@ -78,8 +79,8 @@ void test_generateSpeed_varyingSpeedAcceleration() {
 	
 	float expectedSpeed[8 * dataSize];
 	for (size_t i = 0; i < 80; i++) expectedSpeed[i] = 0.0f;
-	for (size_t i = 80; i < 192; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
-	for (size_t i = 192; i < 8 * dataSize; i++) expectedSpeed[i] = 75000.0f; // 50000/40 * 60
+	for (size_t i = 80; i < 192; i++) expectedSpeed[i] = 694.444444444f; 	// 50000/72
+	for (size_t i = 192; i < 8 * dataSize; i++) expectedSpeed[i] = 1250.0f;	// 50000/40
 
 	Disk obj;
 	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
@@ -119,9 +120,8 @@ void test_generateSpeed_varyingSpeedDeceleration() {
 	
 	float expectedSpeed[8 * dataSize];
 	for (size_t i = 0; i < 80; i++) expectedSpeed[i] = 0.0f;
-	for (size_t i = 80; i < 256; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
-	for (size_t i = 256; i < 8 * dataSize; i++) expectedSpeed[i] =  28846.1538462f; // 50000/104 * 60
-
+	for (size_t i = 80; i < 256; i++) expectedSpeed[i] = 694.444444444f; 		// 50000/72
+	for (size_t i = 256; i < 8 * dataSize; i++) expectedSpeed[i] = 480.769230769f; 	// 50000/104
 	
 	Disk obj;
 	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
