@@ -19,7 +19,6 @@ void test_getBit() {
 	for (size_t i = 0; i < 8; i++) {
         	assert(Utils::getBit(inputByte, i) == expected[i]);
     	}
-
 	std::cout << "PASSED! \n";
 }
 
@@ -32,14 +31,55 @@ void test_generateSpeed_constantSpeedWithIndexMark() {
 
 	float actualSpeed[8 * dataSize];
 	for (size_t i = 0; i < 8 * dataSize; i++) {
-		actualSpeed[i] = -1.0; 
+		actualSpeed[i] = -1.0f; 
 	}
 	
 	float expectedSpeed[8 * dataSize];
 
 	// generateSpeed is blind until the second index mark
-	for (size_t i = 0; i < 88; i++) expectedSpeed[i] = 0;
-	for (size_t i = 88; i < 8 * dataSize; i++) expectedSpeed[i] =  41666.6666667; // 50000/72 * 60
+	for (size_t i = 0; i < 88; i++) expectedSpeed[i] = 0.0f;
+	for (size_t i = 88; i < 8 * dataSize; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
+	
+	Disk obj;
+	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
+
+	for (size_t i = 0; i < 8 * dataSize; i++) {
+		// scale epsilon relative to size of speed
+		// for speed = 0.0, diff > epsilon is needed
+		float diff = std::fabsf(actualSpeed[i] - expectedSpeed[i]);
+		float maxTolerance = std::fmaxf(epsilon, epsilon * std::fabsf(expectedSpeed[i]));
+		if (diff > maxTolerance) {
+			std::cerr << "FAILED: \n" 
+			  	  << "REQUIRE( actualSpeed["<< i<<"] == expectedSpeed["<<i<<"] ) \n" 
+			  	  << "with expansion: \n" 
+			  	  << actualSpeed[i] <<" == " << expectedSpeed[i] << "\n"; 
+			std::exit(EXIT_FAILURE);
+		}	
+	}
+	std::cout << "PASSED! \n";
+}
+
+void test_generateSpeed_varyingSpeedAcceleration() {
+	std::cout << "Running: Test Case 3... " << std::flush; 
+		
+	const uint8_t inputData[] = { 
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,	// 1. Rotation
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,	// 2. Rotation
+		// Acceleration
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F,				// 3. Rotation
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F				// 4. Rotation		
+	};
+	const size_t dataSize = sizeof(inputData) / sizeof(inputData[0]);
+
+	float actualSpeed[8 * dataSize];
+	for (size_t i = 0; i < 8 * dataSize; i++) {
+		actualSpeed[i] = -1.0; 
+	}
+	
+	float expectedSpeed[8 * dataSize];
+	for (size_t i = 0; i < 80; i++) expectedSpeed[i] = 0.0f;
+	for (size_t i = 80; i < 192; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
+	for (size_t i = 192; i < 8 * dataSize; i++) expectedSpeed[i] = 75000.0f; // 50000/40 * 60
 
 	Disk obj;
 	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
@@ -57,7 +97,48 @@ void test_generateSpeed_constantSpeedWithIndexMark() {
 			std::exit(EXIT_FAILURE);
 		}	
 	}
+	std::cout << "PASSED! \n";
+}
 
+void test_generateSpeed_varyingSpeedDeceleration() {
+	std::cout << "Running: Test Case 4... " << std::flush; 
+		
+	const uint8_t inputData[] = { 
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,				// 1. Rotation
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,				// 2. Rotation
+		// Deceleration
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,	// 3. Rotation
+		0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F,	// 4. Rotation		
+	};
+	const size_t dataSize = sizeof(inputData) / sizeof(inputData[0]);
+
+	float actualSpeed[8 * dataSize];
+	for (size_t i = 0; i < 8 * dataSize; i++) {
+		actualSpeed[i] = -1.0; 
+	}
+	
+	float expectedSpeed[8 * dataSize];
+	for (size_t i = 0; i < 80; i++) expectedSpeed[i] = 0.0f;
+	for (size_t i = 80; i < 256; i++) expectedSpeed[i] = 41666.6666667f; // 50000/72 * 60
+	for (size_t i = 256; i < 8 * dataSize; i++) expectedSpeed[i] =  28846.1538462f; // 50000/104 * 60
+
+	
+	Disk obj;
+	obj.generateSpeed(inputData, dataSize, &actualSpeed[0]);
+
+	for (size_t i = 0; i < 8 * dataSize; i++) {
+		// scale epsilon relative to size of speed
+		// for speed = 0.0, diff > epsilon is needed
+		float diff = std::fabsf(actualSpeed[i] - expectedSpeed[i]);
+		float maxTolerance = std::fmaxf(epsilon, epsilon * std::fabsf(expectedSpeed[i]));
+		if (diff > maxTolerance) {
+			std::cerr << "FAILED: \n" 
+			  	  << "REQUIRE( actualSpeed["<< i<<"] == expectedSpeed["<<i<<"] ) \n" 
+			  	  << "with expansion: \n" 
+			  	  << actualSpeed[i] <<" == " << expectedSpeed[i] << "\n"; 
+			std::exit(EXIT_FAILURE);
+		}	
+	}
 	std::cout << "PASSED! \n";
 }
 
@@ -66,6 +147,8 @@ int main() {
 
 	test_getBit();	
 	test_generateSpeed_constantSpeedWithIndexMark();
+	test_generateSpeed_varyingSpeedAcceleration();
+	test_generateSpeed_varyingSpeedDeceleration();
 
 	std::cout << "=== ALL TESTS PASSED === \n";
 	return 0;
