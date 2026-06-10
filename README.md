@@ -12,7 +12,7 @@ An embedded system application that measures and calculates the rotational speed
 
 ## Goal
 
-The program receives an array of bytes containing raw sensor bits. The goal is to unpack these bytes bit by bit, analyze the durations of the black and white segments, isolate the unique wide/narrow index mark, and calculate the current speed in RPM (revolutions per minute) for every single sample point.
+The program receives an array of bytes containing raw sensor bits. The goal is to unpack these bytes bit by bit, analyze the durations of the black and white segments, isolate the unique wide/narrow index mark, and calculate the current speed in RPS (revolutions per second) for every single sample point.
 
 # Design and Implementation
 
@@ -41,7 +41,7 @@ To track the rotation speed accurately, these variables are used in the state ma
 * **Rotation Metrics:**
     * `m_bitsCurrentRotation`
     * `m_bitsPreviousRotation`
-    * `m_currentRPM`
+    * `m_currentRPS`
 * **Gate Control:**
     * `m_completedRotations`: Acts as a gate as no speed is calculated until `completedRotations >= 1`.
 * **Run Counters:**
@@ -60,7 +60,7 @@ isIndexMark = (m_previousRunCount > 2.0f * m_currentRunCount) && (currentBit == 
 ```
 4. **Speed Calculation:** A full rotation is the total number of bits ($N$) counted between two index marks. Using the 50kHz timebase, the velocity is calculated via:
 
-$$\text{Speed (RPM)} = \frac{50000}{N} \times 60$$
+$$\text{Speed (RPS)} = \frac{50000}{N}$$
 
 # Algorithmic Limitations
 
